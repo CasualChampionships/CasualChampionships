@@ -14,6 +14,8 @@ dependencies {
     include(implementation(libs.casual.database.get())!!)
 
     for (subproject in subprojects) {
-        include(implementation(subproject)!!)
+        if (subproject.path != ":minigames-gametest") {
+            include(implementation(subproject)!!)
+        }
     }
 }

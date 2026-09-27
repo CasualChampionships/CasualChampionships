@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "casual-tests",
+  "version": "1.0.0",
+  "name": "Casual Championships Tests",
+  "description": "Automated in-game tests for the CasualChampionships minigames.",
+  "authors": [
+    "Sensei"
+  ],
+  "contact": {
+
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "arcade-gametest": [
+      {
+        "adapter": "kotlin",
+        "value": "net.casual.championships.tests.CasualServerTests"
+      }
+    ]
+  },
+  "depends": {
+    "fabric-language-kotlin": "*",
+    "arcade-gametest": "*",
+    "casual-common": "*",
+    "casual-duel": "*",
+    "casual-lobby": "*",
+    "casual_missile_wars": "*",
+    "casual-uhc": "*"
+  }
+}

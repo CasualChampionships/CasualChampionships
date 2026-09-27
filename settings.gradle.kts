@@ -23,6 +23,7 @@ rootProject.name = "CasualChampionships"
 include(
     ":minigames-common",
     ":minigames-duels",
+    ":minigames-gametest",
     ":minigames-lobby",
     ":minigames-missile-wars",
     ":minigames-uhc",
