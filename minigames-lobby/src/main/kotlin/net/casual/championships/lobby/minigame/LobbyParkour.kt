@@ -5,6 +5,7 @@ import net.casual.arcade.events.server.ServerTickEvent
 import net.casual.arcade.guis.inventory.VirtualInventory
 import net.casual.arcade.guis.utils.removeCustomInventory
 import net.casual.arcade.guis.utils.setCustomInventory
+import net.casual.arcade.minigame.events.MinigameRemovePlayerEvent
 import net.casual.arcade.utils.ItemUtils.hideTooltip
 import net.casual.arcade.utils.ItemUtils.named
 import net.casual.arcade.utils.component.bold
@@ -32,6 +33,12 @@ class LobbyParkour(
 
         val data = this.lobby.modules.get(LobbyParkourData.type) ?: return
         this.lobby.events.register<ServerTickEvent> { this.tick(data) }
+        this.lobby.events.register<MinigameRemovePlayerEvent> { [_, player] ->
+            if (this.parkourers.containsKey(player.uuid)) {
+                this.parkourers.removeInt(player.uuid)
+                player.removeCustomInventory()
+            }
+        }
     }
 
     private fun tick(data: LobbyParkourData) {
@@ -51,19 +58,19 @@ class LobbyParkour(
 
             val currentCheckpointIndex = this.parkourers.getInt(player.uuid)
             val updatedCheckpointIndex = data.getIntersectingCheckpoint(player.position(), currentCheckpointIndex)
-            val checkpoint = data.checkpoints[updatedCheckpointIndex]
+            val (spawn, collision, title) = data.checkpoints[updatedCheckpointIndex]
             if (currentCheckpointIndex != updatedCheckpointIndex || !wasParkouring) {
                 this.parkourers.put(player.uuid, updatedCheckpointIndex)
-                player.sendTitle(checkpoint.title)
+                player.sendTitle(title)
                 player.sendSound(SoundEvents.ARROW_HIT_PLAYER)
                 if (updatedCheckpointIndex == data.checkpoints.lastIndex) {
                     player.grantAdvancement(LobbyAdvancements.PARKOUR_MASTER)
                 }
             }
 
-            val yTeleportThreshold = checkpoint.collision.minY - 15
+            val yTeleportThreshold = collision.minY - 15
             if (player.y < yTeleportThreshold) {
-                player.teleportTo(checkpoint.spawn)
+                player.teleportTo(spawn)
             }
         }
     }
