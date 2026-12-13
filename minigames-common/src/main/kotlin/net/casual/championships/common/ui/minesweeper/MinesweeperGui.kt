@@ -71,6 +71,8 @@ class MinesweeperGui(
             if (action.isRight) {
                 this.rightClickTile(slot)
             }
+        } else {
+            super.click(slot, action)
         }
     }
 
