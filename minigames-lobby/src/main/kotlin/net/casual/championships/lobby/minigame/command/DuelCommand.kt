@@ -1,7 +1,6 @@
 package net.casual.championships.lobby.minigame.command
 
 import com.mojang.brigadier.Command
-import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
@@ -40,6 +39,7 @@ import net.casual.championships.lobby.minigame.LobbyPhase
 import net.minecraft.commands.CommandBuildContext
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.permissions.PermissionLevel
@@ -57,7 +57,7 @@ class DuelCommand(private val lobby: LobbyMinigame): CommandTree<CommandSourceSt
             }
             literal("everyone") {
                 executes { context -> duelEveryone(context, null) }
-                argument("kit", StringArgumentType.string()) {
+                argument("kit", StringArgument.string()) {
                     suggests { _ -> lobby.modules.get(DuelKitsDataModule.type)?.names() ?: emptyList() }
                     executes(::duelEveryone)
                 }
@@ -94,7 +94,7 @@ class DuelCommand(private val lobby: LobbyMinigame): CommandTree<CommandSourceSt
 
     private fun duelEveryone(
         context: CommandContext<CommandSourceStack>,
-        kit: String? = StringArgumentType.getString(context, "kit")
+        kit: String? = StringArgument.getString(context, "kit")
     ): Int {
         val player = context.source.playerOrException
         this.enforceLobbyReadyingPhase(player)

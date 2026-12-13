@@ -4,8 +4,8 @@ import com.mojang.brigadier.Command
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import net.casual.arcade.commands.CommandTree
-import net.casual.arcade.commands.literal
-import net.casual.arcade.commands.success
+import net.casual.arcade.commands.utils.literal
+import net.casual.arcade.commands.utils.success
 import net.casual.arcade.minigame.utils.MinigameUtils.requiresAdminOrPermission
 import net.casual.arcade.utils.coroutine.launch
 import net.casual.championships.CasualChampionships

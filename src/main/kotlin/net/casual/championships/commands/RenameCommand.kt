@@ -2,7 +2,8 @@ package net.casual.championships.commands
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
-import net.casual.arcade.commands.*
+import net.casual.arcade.commands.CommandTree
+import net.casual.arcade.commands.utils.*
 import net.minecraft.commands.CommandBuildContext
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.ComponentArgument
@@ -18,7 +19,7 @@ object RenameCommand: CommandTree<CommandSourceStack> {
             literal("item") {
                 argument("player", EntityArgument.player()) {
                     argument("slot", SlotArgument.slot()) {
-                        argument("name", ComponentArgument.textComponent(buildContext)) {
+                        argument("name", ComponentArgument.textComponent()) {
                             executes(::renamePlayerItem)
                         }
                     }

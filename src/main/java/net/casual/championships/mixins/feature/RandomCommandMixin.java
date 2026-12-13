@@ -2,6 +2,7 @@ package net.casual.championships.mixins.feature;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.commands.RandomCommand;
@@ -19,6 +20,6 @@ public class RandomCommandMixin {
 		)
 	)
 	private static LiteralArgumentBuilder<CommandSourceStack> onRegisterRandom(LiteralArgumentBuilder<CommandSourceStack> original) {
-		return original.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+		return original.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
 	}
 }

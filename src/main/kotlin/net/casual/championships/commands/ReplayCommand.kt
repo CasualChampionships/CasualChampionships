@@ -1,7 +1,7 @@
 package net.casual.championships.commands
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
-import net.casual.arcade.commands.requiresPermission
+import net.casual.arcade.commands.utils.requiresPermission
 import net.casual.arcade.replay.command.BasicReplayCommand
 import net.casual.arcade.replay.io.ReplayFormat
 import net.casual.arcade.replay.recorder.player.ReplayPlayerRecorder

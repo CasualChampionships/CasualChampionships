@@ -19,6 +19,7 @@ import net.casual.championships.uhc.CasualUHC
 import net.casual.championships.uhc.minigame.UHCMinigame
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.scores.Team
 import java.util.*
@@ -119,7 +120,7 @@ object UHCVoicePlugin: VoicechatPlugin {
             literal("voicechat") {
                 requiresAdminOrPermission()
                 literal("join") {
-                    argument("group", StringArgumentType.word()) {
+                    argument("group", StringArgument.word()) {
                         suggests { _ -> groups.values.map { it.name } }
                         argument("player", EntityArgument.player()) {
                             executes { joinVoiceGroup(it, groups) }
@@ -136,7 +137,7 @@ object UHCVoicePlugin: VoicechatPlugin {
         groups: HashMap<Team, Group>,
         player: ServerPlayer = EntityArgument.getPlayer(context, "player"),
     ): Int {
-        val groupName = StringArgumentType.getString(context, "group")
+        val groupName = StringArgument.getString(context, "group")
         val group = groups.values.firstOrNull { it.name.equals(groupName) }
             ?: return context.source.fail("Could not find a group named ${groupName}!")
 

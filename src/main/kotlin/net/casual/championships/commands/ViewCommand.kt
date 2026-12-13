@@ -4,9 +4,9 @@ import com.mojang.brigadier.Command
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import net.casual.arcade.commands.CommandTree
-import net.casual.arcade.commands.argument
-import net.casual.arcade.commands.literal
-import net.casual.arcade.commands.requiresPermission
+import net.casual.arcade.commands.utils.argument
+import net.casual.arcade.commands.utils.literal
+import net.casual.arcade.commands.utils.requiresPermission
 import net.casual.championships.common.util.CasualGuiUtils
 import net.casual.championships.common.util.casual
 import net.minecraft.commands.CommandBuildContext
