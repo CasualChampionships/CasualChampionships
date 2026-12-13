@@ -7,11 +7,11 @@ import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
 import kotlinx.coroutines.async
 import net.casual.arcade.commands.CommandTree
-import net.casual.arcade.commands.argument
-import net.casual.arcade.commands.fail
-import net.casual.arcade.commands.literal
-import net.casual.arcade.commands.success
-import net.casual.arcade.commands.suggests
+import net.casual.arcade.commands.utils.argument
+import net.casual.arcade.commands.utils.fail
+import net.casual.arcade.commands.utils.literal
+import net.casual.arcade.commands.utils.success
+import net.casual.arcade.commands.utils.suggests
 import net.casual.arcade.minigame.utils.MinigameUtils.getMinigame
 import net.casual.arcade.minigame.utils.MinigameUtils.isMinigameAdminOrHasPermission
 import net.casual.arcade.pack.utils.withMiniFont

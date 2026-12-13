@@ -5,6 +5,10 @@ pluginManagement {
         maven("https://maven.fabricmc.net/") {
             name = "Fabric"
         }
+        maven("https://maven.casualchampionships.net/snapshots") {
+            name = "CasualChampionships"
+            content { includeGroupAndSubgroups("net.casualchampionships") }
+        }
         mavenCentral()
         gradlePluginPortal()
     }

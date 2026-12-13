@@ -27,7 +27,7 @@ class GraceRoutine: MinigameRoutine<UHCMinigame> {
 
     override suspend fun RoutineScope<UHCMinigame>.run() {
         val grace = step(MinecraftTimeDuration.CODEC) {
-            minigame.settings.isChatGlobal = false
+            minigame.settings.isChatGlobal.set(false)
             minigame.settings.canPvp.set(false)
 
             minigame.boundary.startAfter(minigame.settings.borderStartDelay)

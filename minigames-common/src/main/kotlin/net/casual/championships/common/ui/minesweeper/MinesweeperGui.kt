@@ -15,7 +15,6 @@ import net.casual.championships.common.event.MinesweeperWonEvent
 import net.casual.championships.common.items.CasualGuiItems
 import net.casual.championships.common.util.CasualComponents
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.util.Mth
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import java.util.*
@@ -57,7 +56,7 @@ class MinesweeperGui(
 
         if (this.grid.startTime != 0L && !this.complete) {
             val seconds = floor((System.nanoTime() - this.grid.startTime) / 1000000000.0).toInt()
-            this.clockItem.count = Mth.clamp(seconds, 1, 127)
+            this.clockItem.count = seconds.coerceIn(1, 127)
         }
     }
 

@@ -2,11 +2,11 @@ package net.casual.championships.uhc.minigame
 
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.CommandDispatcher
-import com.mojang.brigadier.arguments.BoolArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
-import net.casual.arcade.commands.*
+import net.casual.arcade.commands.CommandTree
+import net.casual.arcade.commands.utils.*
 import net.casual.arcade.minigame.utils.MinigameUtils.requiresAdminOrPermission
 import net.casual.arcade.utils.component.event.ClickEventCallback
 import net.casual.arcade.utils.component.function
@@ -19,6 +19,7 @@ import net.casual.championships.common.util.CasualGuiUtils
 import net.casual.championships.common.util.CasualTags
 import net.minecraft.commands.CommandBuildContext
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.commands.arguments.BooleanArgument
 import net.minecraft.commands.arguments.EntityAnchorArgument
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.TeamArgument
@@ -47,7 +48,7 @@ class UHCMinigameCommands(
                 argument("player", EntityArgument.player()) {
                     literal("add") {
                         argument("team", TeamArgument.team()) {
-                            argument("teleport", BoolArgumentType.bool()) {
+                            argument("teleport", BooleanArgument.bool()) {
                                 executes(::addPlayerToTeam)
                             }
                             executes { addPlayerToTeam(it, false) }
@@ -93,7 +94,7 @@ class UHCMinigameCommands(
 
     private fun addPlayerToTeam(
         context: CommandContext<CommandSourceStack>,
-        teleport: Boolean = BoolArgumentType.getBool(context, "teleport")
+        teleport: Boolean = BooleanArgument.getBool(context, "teleport")
     ): Int {
         val target = EntityArgument.getPlayer(context, "player")
         val team = TeamArgument.getTeam(context, "team")

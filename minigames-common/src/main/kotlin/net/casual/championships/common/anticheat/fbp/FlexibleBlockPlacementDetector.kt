@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.permissions.PermissionLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.PlaceOnWaterBlockItem
+import net.minecraft.world.item.PlaceOnFluidBlockItem
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.shapes.CollisionContext
@@ -104,7 +104,7 @@ object FlexibleBlockPlacementDetector {
 
     private fun isSolidForPlacement(context: BlockPlaceContext, state: BlockState): Boolean {
         if (state.canBeReplaced(context) && !state.isOf(BlockTags.SLABS)) {
-            val fluidsSolid = context.itemInHand.item is PlaceOnWaterBlockItem
+            val fluidsSolid = context.itemInHand.item is PlaceOnFluidBlockItem
             return fluidsSolid && state.fluidState.isSource
         }
         return true

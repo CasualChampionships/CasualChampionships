@@ -13,6 +13,7 @@ voicechat-api   = "2.6.27"
 # Plugins
 fabric-loom = "1.20-SNAPSHOT"
 joystick    = "1.0.6"
+lens        = "1.0.1"
 
 [libraries]
 minecraft       = { module = "com.mojang:minecraft"                        , version.ref = "minecraft" }
@@ -29,3 +30,4 @@ kotlin-jvm           = { id = "org.jetbrains.kotlin.jvm"                 , versi
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 fabric-loom          = { id = "net.fabricmc.fabric-loom"                 , version.ref = "fabric-loom" }
 joystick             = { id = "net.casualchampionships.joystick"         , version.ref = "joystick" }
+lens                 = { id = "net.casualchampionships.lens"             , version.ref = "lens" }

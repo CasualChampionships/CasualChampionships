@@ -14,7 +14,6 @@ import net.minecraft.network.protocol.game.ClientboundDamageEventPacket
 import net.minecraft.resources.Identifier
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.util.Mth
 import net.minecraft.world.Difficulty
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.player.Player
@@ -210,8 +209,8 @@ class TeamSharedHealthExtension(
     }
 
     private fun add(foodLevel: Int, saturationLevel: Float) {
-        this.foodLevel = Mth.clamp(foodLevel + this.foodLevel, 0, 20)
-        this.saturationLevel = Mth.clamp(saturationLevel + this.saturationLevel, 0.0f, this.foodLevel.toFloat())
+        this.foodLevel = (foodLevel + this.foodLevel).coerceIn(0, 20)
+        this.saturationLevel = (saturationLevel + this.saturationLevel).coerceIn(0.0f, this.foodLevel.toFloat())
     }
 
     companion object {

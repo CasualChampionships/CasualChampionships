@@ -222,7 +222,7 @@ class UHCBoundary(
 
         val margin = this.getPortalMargin(level, boundary)
         if (margin == null) {
-            val (x, y, z) = boundary.getCenter()
+            val [x, y, z] = boundary.getCenter()
             // The boundary would reach size 0 before the player could escape it
             event.cancel(BlockPos.containing(x, y, z))
             return
@@ -230,24 +230,24 @@ class UHCBoundary(
 
         val box = boundary.getAABB()
         event.cancel(BlockPos.containing(
-            Mth.clamp(pos.x, box.minX + margin, box.maxX - margin),
-            Mth.clamp(pos.y, box.minY + margin, box.maxY - margin),
-            Mth.clamp(pos.z, box.minZ + margin, box.maxZ - margin)
+            pos.x.coerceIn(box.minX + margin, box.maxX - margin),
+            pos.y.coerceIn(box.minY + margin, box.maxY - margin),
+            pos.z.coerceIn(box.minZ + margin, box.maxZ - margin)
         ))
     }
 
     @Listener
     private fun onPortalCreateValidPosition(event: PortalCreateValidPositionEvent) {
-        val (level, position) = event
+        val (level, pos) = event
         val boundary = level.levelBoundary ?: return
-        event.and { this.isValidPortalPosition(level, position, boundary) }
+        event.and { this.isValidPortalPosition(level, pos, boundary) }
     }
 
     @Listener
     private fun onPortalFindValidPosition(event: PortalFindValidPositionEvent) {
-        val (level, position) = event
+        val (level, pos) = event
         val boundary = level.levelBoundary ?: return
-        event.and { this.isValidPortalPosition(level, position, boundary) }
+        event.and { this.isValidPortalPosition(level, pos, boundary) }
     }
 
     private fun getPortalMargin(level: ServerLevel, boundary: LevelBoundary): Double? {

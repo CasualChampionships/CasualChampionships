@@ -6,7 +6,8 @@ import com.mojang.brigadier.context.CommandContext
 import de.maxhenkel.voicechat.api.*
 import de.maxhenkel.voicechat.api.events.EventRegistration
 import de.maxhenkel.voicechat.api.events.PlayerConnectedEvent
-import net.casual.arcade.commands.*
+import net.casual.arcade.commands.CommandTree
+import net.casual.arcade.commands.utils.*
 import net.casual.arcade.events.GlobalEventHandler
 import net.casual.arcade.events.server.player.PlayerEvent
 import net.casual.arcade.events.server.player.PlayerTeamJoinEvent

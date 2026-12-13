@@ -1,13 +1,16 @@
 package net.casual.championships.lobby.minigame.command
 
 import com.mojang.brigadier.Command
-import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
-import net.casual.arcade.commands.*
+import net.casual.arcade.commands.CommandTree
 import net.casual.arcade.commands.arguments.EnumArgument
+import net.casual.arcade.commands.utils.argument
+import net.casual.arcade.commands.utils.fail
+import net.casual.arcade.commands.utils.literal
+import net.casual.arcade.commands.utils.success
 import net.casual.arcade.minigame.utils.MinigameUtils.checkReadyPlayers
 import net.casual.arcade.minigame.utils.MinigameUtils.checkReadyTeams
 import net.casual.arcade.minigame.utils.MinigameUtils.requiresAdminOrPermission
@@ -24,6 +27,7 @@ import net.casual.championships.lobby.minigame.LobbyMinigame
 import net.casual.championships.lobby.minigame.LobbyPhase
 import net.minecraft.commands.CommandBuildContext
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.commands.arguments.IntegerArgument
 import net.minecraft.network.chat.Component
 
 class LobbyCommand(val lobby: LobbyMinigame): CommandTree<CommandSourceStack> {
@@ -46,7 +50,7 @@ class LobbyCommand(val lobby: LobbyMinigame): CommandTree<CommandSourceStack> {
                     executes(::broadcastTeamReadyCheck)
                 }
                 literal("in") {
-                    argument("time", IntegerArgumentType.integer(1)) {
+                    argument("time", IntegerArgument.integer(1)) {
                         argument("unit", EnumArgument.enumeration<MinecraftTimeUnit>()) {
                             executes(::setTimeUntilReadyCheck)
                         }
@@ -108,7 +112,7 @@ class LobbyCommand(val lobby: LobbyMinigame): CommandTree<CommandSourceStack> {
     }
 
     private fun setTimeUntilReadyCheck(context: CommandContext<CommandSourceStack>): Int {
-        val time = IntegerArgumentType.getInteger(context, "time")
+        val time = IntegerArgument.getInteger(context, "time")
         val unit = EnumArgument.getEnumeration(context, "unit", MinecraftTimeUnit::class.java)
         val duration = unit.duration(time)
         this.lobby.timer.setTotalDuration(duration)

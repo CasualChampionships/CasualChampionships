@@ -4,7 +4,7 @@ import com.mojang.brigadier.Command
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import net.casual.arcade.commands.CommandTree
-import net.casual.arcade.commands.fail
+import net.casual.arcade.commands.utils.fail
 import net.casual.arcade.utils.player.grantAdvancement
 import net.casual.championships.common.ui.minesweeper.MinesweeperGui
 import net.casual.championships.lobby.advancement.LobbyAdvancements

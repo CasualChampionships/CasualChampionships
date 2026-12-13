@@ -1,5 +1,6 @@
 plugins {
     id("casual.common-conventions")
+    alias(libs.plugins.lens)
 }
 
 arcade {

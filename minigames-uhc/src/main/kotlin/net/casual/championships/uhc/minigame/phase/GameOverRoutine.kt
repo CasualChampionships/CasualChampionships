@@ -40,7 +40,7 @@ class GameOverRoutine: MinigameRoutine<UHCMinigame> {
             minigame.stats.freeze()
 
             minigame.settings.canPvp.set(false)
-            minigame.settings.isChatGlobal = true
+            minigame.settings.isChatGlobal.set(true)
             minigame.settings.canTakeDamage.set(false)
 
             val teams = minigame.teams.getPlayingTeams()
