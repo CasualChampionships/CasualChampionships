@@ -24,7 +24,7 @@ object LobbyBossbar {
             return@title CasualComponents.STARTING_IN_BACKGROUNDED.generate(remaining).withMiniFont()
         }.cached())
         bossbar.setProgress(timer.progress())
-        bossbar.color.set(BossEvent.BossBarColor.GREEN)
+        bossbar.color.set(BossEvent.BossBarColor.YELLOW)
         bossbar.overlay.set(BossEvent.BossBarOverlay.PROGRESS)
         return bossbar
     }
