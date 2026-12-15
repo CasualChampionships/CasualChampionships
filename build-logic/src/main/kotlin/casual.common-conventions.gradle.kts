@@ -18,7 +18,6 @@ version = modVersion
 repositories {
     mavenLocal()
     maven("https://maven.casualchampionships.net/snapshots")
-    maven("https://maven.supersanta.me/snapshots")
     maven("https://maven.maxhenkel.de/repository/public")
     maven("https://maven.parchmentmc.org/")
     maven("https://jitpack.io")
