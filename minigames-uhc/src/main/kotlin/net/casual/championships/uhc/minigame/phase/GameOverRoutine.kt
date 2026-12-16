@@ -37,8 +37,6 @@ class GameOverRoutine: MinigameRoutine<UHCMinigame> {
 
     override suspend fun RoutineScope<UHCMinigame>.run() {
         val teamName = step(ComponentSerialization.CODEC.optionalOf()) {
-            minigame.stats.freeze()
-
             minigame.settings.canPvp.set(false)
             minigame.settings.isChatGlobal.set(true)
             minigame.settings.canTakeDamage.set(false)
@@ -56,6 +54,8 @@ class GameOverRoutine: MinigameRoutine<UHCMinigame> {
             }
             Optional.of(Component.literal(team.name).color(team))
         }.getOrNull()
+
+        step { minigame.stats.freeze() }
 
         if (teamName == null) {
             val message = "No valid winning team could be found!"

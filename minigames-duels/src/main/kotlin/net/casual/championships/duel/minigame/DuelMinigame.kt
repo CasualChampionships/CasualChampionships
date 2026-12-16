@@ -10,6 +10,7 @@ import net.casual.arcade.events.server.level.LevelBlockChangedEvent
 import net.casual.arcade.events.server.player.*
 import net.casual.arcade.minigame.Minigame
 import net.casual.arcade.minigame.annotation.Listener
+import net.casual.arcade.minigame.component.impl.DefaultStatsTrackingComponent
 import net.casual.arcade.minigame.events.*
 import net.casual.arcade.minigame.extensions.PlayerMovementRestrictionExtension.Companion.restrictMovement
 import net.casual.arcade.minigame.extensions.PlayerMovementRestrictionExtension.Companion.unrestrictMovement
@@ -80,6 +81,7 @@ class DuelMinigame(
     override val settings = MinigameSettings(this)
 
     init {
+        this.components.add(DefaultStatsTrackingComponent())
         this.components.add(TimeTrackerComponent())
     }
 

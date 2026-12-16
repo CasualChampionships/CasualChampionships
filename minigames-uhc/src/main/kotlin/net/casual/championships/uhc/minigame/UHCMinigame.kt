@@ -8,6 +8,7 @@ import net.casual.arcade.guis.utils.removeCustomInventory
 import net.casual.arcade.minigame.Minigame
 import net.casual.arcade.minigame.annotation.Listener
 import net.casual.arcade.minigame.annotation.ListenerFilter
+import net.casual.arcade.minigame.component.impl.DefaultStatsTrackingComponent
 import net.casual.arcade.minigame.events.*
 import net.casual.arcade.minigame.serialization.MinigameFactory
 import net.casual.arcade.minigame.serialization.SerializableMinigame
@@ -109,6 +110,7 @@ class UHCMinigame(
     init {
         this.tickrate.useGlobalManager = false
 
+        this.components.add(DefaultStatsTrackingComponent())
         this.components.add(TimeTrackerComponent())
         this.components.add(MinigameRulesComponent(UHCMinigameRules.create()))
         this.components.add(VoiceChatComponent(this))
