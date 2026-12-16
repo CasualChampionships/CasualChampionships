@@ -1,6 +1,8 @@
 package net.casual.championships.uhc.minigame
 
 import kotlinx.coroutines.withTimeout
+import net.casual.arcade.dimensions.level.builder.CustomLevelBuilder
+import net.casual.arcade.dimensions.level.vanilla.VanillaDimension
 import net.casual.arcade.events.phase.BuiltInEventPhases
 import net.casual.arcade.events.server.ServerTickEvent
 import net.casual.arcade.events.server.player.*
@@ -58,9 +60,12 @@ import net.casual.championships.uhc.ui.UHCHud
 import net.casual.championships.uhc.ui.gui.UHCMapRenderer
 import net.casual.championships.uhc.utils.UHCMinigameRules
 import net.casual.championships.uhc.utils.UHCStats
+import net.casual.championships.uhc.worldgen.UHCChunkGenerator
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponents
+import net.minecraft.core.registries.Registries
 import net.minecraft.network.protocol.game.ClientboundTickingStepPacket
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerLevel
@@ -70,7 +75,9 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.GameType
+import net.minecraft.world.level.dimension.LevelStem
 import net.minecraft.world.level.levelgen.Heightmap
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.phys.Vec3
@@ -166,7 +173,7 @@ class UHCMinigame(
     @Listener
     private fun onInitialize(event: MinigameInitializeEvent) {
         this.initializePhases()
-        this.dimensions.addTo(this)
+        this.dimensions.addTo(this) { dimension -> modifyVanillaDimension(this, dimension) }
         this.settings.enableChatCommand.set(true)
     }
 
@@ -405,6 +412,21 @@ class UHCMinigame(
             event.cancel(waypoint.isSpectator)
         } else {
             event.cancel(waypoint.isSpectator || waypoint.team == null || receiver.team != waypoint.team)
+        }
+    }
+
+    private fun modifyVanillaDimension(builder: CustomLevelBuilder, dimension: VanillaDimension) {
+        if (dimension == VanillaDimension.Overworld) {
+            if (this.settings.closerStrongholds) {
+                val stem = this.server.registryAccess().getOrThrow(LevelStem.OVERWORLD).value()
+                val generator = stem.generator() as? NoiseBasedChunkGenerator
+                if (generator != null) {
+                    val replacement = LevelStem(
+                        stem.type(), UHCChunkGenerator(generator.biomeSource, generator.generatorSettings())
+                    )
+                    builder.levelStem(Holder.direct(replacement))
+                }
+            }
         }
     }
 

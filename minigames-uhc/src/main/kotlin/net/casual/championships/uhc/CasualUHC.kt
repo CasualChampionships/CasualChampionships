@@ -16,8 +16,10 @@ import net.casual.championships.uhc.minigame.phase.GraceRoutine
 import net.casual.championships.uhc.minigame.phase.InitializingRoutine
 import net.casual.championships.uhc.utils.UHCComponents
 import net.casual.championships.uhc.utils.UHCStats
+import net.casual.championships.uhc.worldgen.UHCChunkGenerator
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.loader.api.FabricLoader
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -45,6 +47,8 @@ object CasualUHC: ModInitializer {
         TeamSharedHealthExtension.registerEvents()
 
         UHCMinigameFactory.register(MinigameRegistries.MINIGAME_FACTORY)
+
+        UHCChunkGenerator.register(BuiltInRegistries.CHUNK_GENERATOR)
 
         UHCBoundaryRoutine.register(TaskRegistries.ROUTINE)
         InitializingRoutine.register(TaskRegistries.ROUTINE)

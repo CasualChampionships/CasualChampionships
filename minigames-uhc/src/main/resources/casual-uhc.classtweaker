@@ -1,0 +1,4 @@
+classTweaker v1 official
+
+extendable class net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator
+accessible method net/minecraft/world/level/chunk/ChunkGeneratorStructureState <init> (Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeSource;JLnet/minecraft/world/level/ChunkPos;JLjava/util/List;)V

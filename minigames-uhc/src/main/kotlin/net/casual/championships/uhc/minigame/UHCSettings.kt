@@ -304,4 +304,12 @@ class UHCSettings(private val uhc: UHCMinigame): CasualSettings(uhc) {
         value = false
         defaultOptions()
     })
+
+    var closerStrongholds by this.register(bool {
+        name = "closer_strongholds"
+        display = Items.ENDER_EYE.named("Closer Strongholds")
+            .lore(Component.literal("Strongholds generate closer to (0, 0)"))
+        value = true
+        defaultOptions()
+    })
 }

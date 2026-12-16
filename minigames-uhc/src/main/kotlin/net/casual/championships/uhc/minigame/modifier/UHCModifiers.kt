@@ -32,6 +32,7 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import net.minecraft.world.entity.ai.attributes.Attributes
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.alchemy.Potion
 import net.minecraft.world.item.alchemy.PotionContents
@@ -40,6 +41,7 @@ import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.SingleRecipeInput
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.item.enchantment.ItemEnchantments
+import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams
 import net.minecraft.world.phys.Vec3
 import kotlin.jvm.optionals.getOrNull
@@ -166,6 +168,22 @@ class UHCModifiers(
     }
 
     @Listener
+    private fun onLeavesDrop(event: BlockDropLootEvent) {
+        val (state, params, drops) = event
+        if (!state.isOf(Blocks.OAK_LEAVES) && !state.isOf(Blocks.DARK_OAK_LEAVES)) {
+            return
+        }
+        if (drops.any { it.isOf(state.block.asItem()) }) {
+            return
+        }
+
+        val radius = params.getOptionalParameter(LootContextParams.EXPLOSION_RADIUS) ?: 1.0F
+        if (event.level.random.nextFloat() < EXTRA_APPLE_CHANCE / radius.coerceAtLeast(1.0F)) {
+            event.drops = drops + ItemStack(Items.APPLE)
+        }
+    }
+
+    @Listener
     private fun onPlayerBlockDropLoot(event: PlayerBlockDropLootEvent) {
         val (player) = event
         if (this.uhc.settings.handsFree && player.isShiftKeyDown) {
@@ -271,6 +289,7 @@ class UHCModifiers(
     }
 
     companion object {
+        private const val EXTRA_APPLE_CHANCE = 0.01F
         private const val MOB_SPAWN_PROBABILITY = 1.0F / 2.0F
         private val MOB_LOOT_MULTIPLIER = (1.0F / MOB_SPAWN_PROBABILITY).roundToInt()
 
