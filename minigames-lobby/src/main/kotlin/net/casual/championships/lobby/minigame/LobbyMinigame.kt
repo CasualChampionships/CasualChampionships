@@ -211,6 +211,7 @@ class LobbyMinigame(
         val winners = this.tags.getUUIDsFor(CasualTags.WON)
         if (!this.tags.has(player, SEEN_FIREWORKS) && winners.isNotEmpty()) {
             this.server.launch {
+                delay(1.Ticks)
                 player.awaitPacks()
                 playFireworksFor(player)
             }
