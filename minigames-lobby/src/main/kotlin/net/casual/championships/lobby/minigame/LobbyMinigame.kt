@@ -37,7 +37,7 @@ import net.casual.arcade.utils.player.*
 import net.casual.arcade.virtual.visuals.tab.DynamicVirtualPlayerList
 import net.casual.arcade.virtual.visuals.utils.elements.timer.TimerElement
 import net.casual.championships.common.minigame.CasualSettings
-import net.casual.championships.common.minigame.rules.MinigameRulesProvider
+import net.casual.championships.common.minigame.component.MinigameRulesComponent
 import net.casual.championships.common.util.*
 import net.casual.championships.common.util.CasualGuiUtils.broadcastWithSound
 import net.casual.championships.common.util.player.unboostHealth
@@ -117,15 +117,11 @@ class LobbyMinigame(
     }
 
     suspend fun playRulesForNextMinigame() {
-        val next = this.next
-        if (next !is MinigameRulesProvider) {
-            return
-        }
+        val component = this.next?.components?.get(MinigameRulesComponent.TYPE) ?: return
 
         try {
             this.settings.isChatMuted.set(true)
-            val rules = next.getRules()
-            for (rule in rules) {
+            for (rule in component.rules) {
                 for (entry in rule.entries) {
                     delay(entry.duration)
                     val formatter = ChatFormatter.createAnnouncement(rule.title)

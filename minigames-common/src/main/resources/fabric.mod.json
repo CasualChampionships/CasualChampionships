@@ -21,6 +21,12 @@
     ],
     "arcade-datagen": [
       "net.casual.championships.common.datagen.CommonDatagen"
+    ],
+    "voicechat": [
+      {
+        "adapter": "kotlin",
+        "value": "net.casual.championships.common.compat.CasualVoicePlugin"
+      }
     ]
   },
   "mixins": [

@@ -34,8 +34,7 @@ import net.casual.arcade.utils.scoreboard.getOnlinePlayers
 import net.casual.championships.common.event.LevelFluidTrySpreadEvent
 import net.casual.championships.common.items.minigame.PlayerHeadItem
 import net.casual.championships.common.items.minigame.recipes.GoldenHeadRecipe
-import net.casual.championships.common.minigame.CasualTimeTracker
-import net.casual.championships.common.minigame.TimeTrackedMinigame
+import net.casual.championships.common.minigame.component.TimeTrackerComponent
 import net.casual.championships.common.ui.bossbar.ActiveBossbar
 import net.casual.championships.common.util.*
 import net.casual.championships.common.util.CasualGuiUtils.broadcastInfo
@@ -71,7 +70,7 @@ class DuelMinigame(
     uuid: UUID,
     val duelSettings: DuelSettings,
     val duelArena: DuelArenasDataModule.DuelArena
-): Minigame(server, uuid, ID, DuelPhase.entries), TimeTrackedMinigame {
+): Minigame(server, uuid, ID, DuelPhase.entries) {
     private val lootSeed = Random.nextLong()
     private val modifiableBlocks = HashSet<BlockPos>()
     private var emptyTicks = 0
@@ -79,7 +78,10 @@ class DuelMinigame(
     private val level: ServerLevel = this.createLevel()
 
     override val settings = MinigameSettings(this)
-    override val timeTracker = CasualTimeTracker()
+
+    init {
+        this.components.add(TimeTrackerComponent())
+    }
 
     @Listener
     private fun onInitialize(event: MinigameInitializeEvent) {

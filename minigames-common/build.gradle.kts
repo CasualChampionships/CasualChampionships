@@ -5,3 +5,7 @@ plugins {
 arcade {
     devModules("datagen")
 }
+
+dependencies {
+    implementation(libs.voicechat.api)
+}

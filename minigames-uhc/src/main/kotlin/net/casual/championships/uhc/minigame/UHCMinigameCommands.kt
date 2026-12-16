@@ -14,6 +14,7 @@ import net.casual.arcade.utils.component.lime
 import net.casual.arcade.utils.entity.teleportTo
 import net.casual.arcade.utils.math.location.locationWithLevel
 import net.casual.arcade.utils.scoreboard.getOnlinePlayers
+import net.casual.championships.common.minigame.component.VoiceChatComponent
 import net.casual.championships.common.util.CasualComponents
 import net.casual.championships.common.util.CasualGuiUtils
 import net.casual.championships.common.util.CasualTags
@@ -88,6 +89,11 @@ class UHCMinigameCommands(
             }
             literal("pos") {
                 executes(::broadcastPositionToTeammates)
+            }
+
+            val voicechat = uhc.components.get(VoiceChatComponent.TYPE)
+            if (voicechat != null) {
+                then(voicechat.createCommandTree())
             }
         }
     }

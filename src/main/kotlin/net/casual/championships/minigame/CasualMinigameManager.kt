@@ -34,7 +34,7 @@ import net.casual.arcade.utils.player.username
 import net.casual.arcade.utils.scoreboard.getOrCreateTeam
 import net.casual.arcade.utils.scoreboard.setHexColor
 import net.casual.championships.CasualChampionships
-import net.casual.championships.common.minigame.TimeTrackedMinigame
+import net.casual.championships.common.minigame.component.TimeTrackerComponent
 import net.casual.championships.common.util.CasualGuiUtils
 import net.casual.championships.common.util.CasualGuiUtils.broadcastInfo
 import net.casual.championships.common.util.CasualTags
@@ -352,12 +352,6 @@ class CasualMinigameManager(
             }
         })
         
-        if (minigame is TimeTrackedMinigame) {
-            minigame.events.register<MinigameStartEvent> { minigame.timeTracker.markStart() }
-            minigame.events.register<MinigameCompleteEvent> { minigame.timeTracker.markEnd() }
-            minigame.events.register<MinigameCloseEvent> { minigame.timeTracker.markEnd() }
-        }
-
         when (minigame) {
             is UHCMinigame -> this.modifyUHCMinigame(minigame)
             is DuelMinigame -> this.modifyDuelMinigame(minigame)
@@ -445,8 +439,10 @@ class CasualMinigameManager(
     }
 
     private fun registerSyncMinigameStats(minigame: Minigame) {
+        // Components are cleared once the minigame closes, which may be before we sync
+        val tracker = minigame.components.require(TimeTrackerComponent.TYPE)
         minigame.events.register<MinigameCompleteEvent> {
-            minigame.server.launch { championships.sync.syncMinigame(minigame) }
+            minigame.server.launch { championships.sync.syncMinigame(minigame, tracker) }
         }
     }
 

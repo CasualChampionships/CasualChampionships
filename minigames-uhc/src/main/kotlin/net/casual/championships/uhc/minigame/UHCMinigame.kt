@@ -36,9 +36,9 @@ import net.casual.championships.common.event.DoesWaypointIgnoreReceiverEvent
 import net.casual.championships.common.event.PlayerCheatEvent
 import net.casual.championships.common.items.CasualItems
 import net.casual.championships.common.items.minigame.recipes.GoldenHeadRecipe
-import net.casual.championships.common.minigame.CasualTimeTracker
-import net.casual.championships.common.minigame.TimeTrackedMinigame
-import net.casual.championships.common.minigame.rules.MinigameRulesProvider
+import net.casual.championships.common.minigame.component.MinigameRulesComponent
+import net.casual.championships.common.minigame.component.TimeTrackerComponent
+import net.casual.championships.common.minigame.component.VoiceChatComponent
 import net.casual.championships.common.ui.bossbar.ActiveBossbar
 import net.casual.championships.common.util.*
 import net.casual.championships.common.util.CasualGuiUtils.broadcastInfo
@@ -88,7 +88,7 @@ class UHCMinigame(
     uuid: UUID,
     nerfedPlayers: Set<UUID>,
     private val dimensions: VanillaLikeLevelsTemplate
-): Minigame(server, uuid, ID, UHCPhase.entries), SerializableMinigame, TimeTrackedMinigame, MinigameRulesProvider by UHCMinigameRules {
+): Minigame(server, uuid, ID, UHCPhase.entries), SerializableMinigame {
     val boundary = UHCBoundary(this)
     val mapRenderer = UHCMapRenderer(this)
     val uhcAdvancements = UHCAdvancementManager(this)
@@ -98,7 +98,6 @@ class UHCMinigame(
     private val modifiers = UHCModifiers(this)
 
     override val settings = UHCSettings(this)
-    override val timeTracker = CasualTimeTracker()
 
     val overworld: ServerLevel
         get() = this.levels.require(VanillaLikeLevelsTemplate.OVERWORLD)
@@ -109,6 +108,10 @@ class UHCMinigame(
 
     init {
         this.tickrate.useGlobalManager = false
+
+        this.components.add(TimeTrackerComponent())
+        this.components.add(MinigameRulesComponent(UHCMinigameRules.create()))
+        this.components.add(VoiceChatComponent(this))
 
         this.visuals.addBossbar(ActiveBossbar.create(this))
         this.effects.setGlowingPredicate(PlayerObserverPredicate(this::shouldObserveeGlow))

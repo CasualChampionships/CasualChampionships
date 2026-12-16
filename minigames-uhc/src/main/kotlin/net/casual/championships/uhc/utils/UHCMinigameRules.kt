@@ -6,15 +6,14 @@ import net.casual.arcade.utils.component.color
 import net.casual.arcade.utils.component.join
 import net.casual.championships.common.minigame.rules.MinigameRuleEntry
 import net.casual.championships.common.minigame.rules.MinigameRules
-import net.casual.championships.common.minigame.rules.MinigameRulesProvider
 import net.casual.championships.common.util.addRule
 import net.casual.championships.common.util.formatLine
 import net.casual.championships.common.util.formatTitle
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 
-object UHCMinigameRules: MinigameRulesProvider {
-    override fun getRules(): MinigameRules {
+object UHCMinigameRules {
+    fun create(): MinigameRules {
         return MinigameRules.build {
             addRule("uhc.rules.announcement", 1)
             addRule("uhc.rules.mods", 3)
