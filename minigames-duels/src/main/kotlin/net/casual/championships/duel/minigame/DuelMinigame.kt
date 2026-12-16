@@ -35,7 +35,6 @@ import net.casual.arcade.utils.scoreboard.getOnlinePlayers
 import net.casual.championships.common.event.LevelFluidTrySpreadEvent
 import net.casual.championships.common.items.minigame.PlayerHeadItem
 import net.casual.championships.common.items.minigame.recipes.GoldenHeadRecipe
-import net.casual.championships.common.minigame.component.TimeTrackerComponent
 import net.casual.championships.common.ui.bossbar.ActiveBossbar
 import net.casual.championships.common.util.*
 import net.casual.championships.common.util.CasualGuiUtils.broadcastInfo
@@ -82,7 +81,6 @@ class DuelMinigame(
 
     init {
         this.components.add(DefaultStatsTrackingComponent())
-        this.components.add(TimeTrackerComponent())
     }
 
     @Listener

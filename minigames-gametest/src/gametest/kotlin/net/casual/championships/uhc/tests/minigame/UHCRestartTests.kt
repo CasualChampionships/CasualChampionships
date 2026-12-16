@@ -9,6 +9,7 @@ import net.casual.arcade.utils.MathUtils.closeTo
 import net.casual.arcade.utils.TimeUtils.Seconds
 import net.casual.arcade.utils.TimeUtils.Ticks
 import net.casual.arcade.utils.coroutine.delay
+import net.casual.championships.common.minigame.component.TimeTrackerComponent
 import net.casual.championships.uhc.boundary.UHCBoundaryPhase
 import net.casual.championships.uhc.minigame.UHCMinigame
 import net.casual.championships.uhc.minigame.phase.UHCPhase
@@ -41,6 +42,22 @@ object UHCRestartTests: UHCTestSuite() {
         assertNever(1.Seconds, "Restored UHC left gameplay") {
             restored.phaseOrNull != UHCPhase.Gameplay
         }
+    }
+
+    @GameTest(maxTicks = 300)
+    fun `restart keeps start time`(context: TestContext) = context.test {
+        val uhc = uhc().create()
+        uhc.components.add(TimeTrackerComponent())
+        delay(5.Ticks)
+        uhc.start()
+        awaitPhase(uhc, UHCPhase.Grace)
+        val start = uhc.components.require(TimeTrackerComponent.TYPE).getStart()
+        delay(20.Ticks)
+
+        val restored = reload(uhc)
+
+        val tracker = restored.components.get(TimeTrackerComponent.TYPE)
+        assertEquals(start.toEpochMilliseconds(), tracker?.getStart()?.toEpochMilliseconds(), "Restored UHC had a different start time")
     }
 
     @GameTest(maxTicks = 300)

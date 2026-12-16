@@ -16,6 +16,7 @@ import net.casual.arcade.minigame.events.*
 import net.casual.arcade.minigame.serialization.MinigameCreationContext
 import net.casual.arcade.minigame.utils.MinigameResources
 import net.casual.arcade.minigame.utils.MinigameResources.Companion.sendTo
+import net.casual.arcade.minigame.utils.MinigameUtils.transferAdminAndSpectatorTeamsTo
 import net.casual.arcade.pack.PackInfo
 import net.casual.arcade.pack.utils.ResourcePackUtils.sendResourcePack
 import net.casual.arcade.pack.utils.withMiniFont
@@ -34,6 +35,7 @@ import net.casual.arcade.utils.player.username
 import net.casual.arcade.utils.scoreboard.getOrCreateTeam
 import net.casual.arcade.utils.scoreboard.setHexColor
 import net.casual.championships.CasualChampionships
+import net.casual.championships.common.minigame.component.MinigameResultsComponent
 import net.casual.championships.common.minigame.component.TimeTrackerComponent
 import net.casual.championships.common.util.CasualGuiUtils
 import net.casual.championships.common.util.CasualGuiUtils.broadcastInfo
@@ -48,7 +50,7 @@ import net.casual.championships.minigame.lobby.LobbySidebar
 import net.casual.championships.sync.CasualNoopSyncService
 import net.casual.championships.sync.data.SyncableParticipants
 import net.casual.championships.sync.data.SyncableTeam
-import net.casual.championships.sync.syncMinigame
+import net.casual.championships.sync.results.ResultsSyncers
 import net.casual.championships.uhc.minigame.UHCMinigame
 import net.casual.championships.util.CasualTeamUtils.getOrCreateAdminTeam
 import net.casual.championships.util.CasualTeamUtils.getOrCreateSpectatorTeam
@@ -118,7 +120,9 @@ class CasualMinigameManager(
             // We need to do this later, because the first minigame
             // may not have fully closed yet...
             GlobalTickedScheduler.Server.later {
-                this.reloadMinigame(this.lobby.server)
+                if (this.minigame === current) {
+                    this.reloadMinigame(this.lobby.server)
+                }
             }
         }
     }
@@ -134,10 +138,15 @@ class CasualMinigameManager(
     }
 
     /**
-     * Reloads the next minigame.
+     * Reloads the next minigame, returning everyone to
+     * the lobby if a minigame is being played.
      */
     fun reloadMinigame() {
-        this.reloadMinigame(this.current.server)
+        if (this.isInLobby()) {
+            this.reloadMinigame(this.current.server)
+        } else {
+            this.returnToLobby()
+        }
     }
 
     /**
@@ -154,9 +163,19 @@ class CasualMinigameManager(
         this.createTeams(this.current.server)
     }
 
+    internal suspend fun reloadParticipants() {
+        val server = this.current.server
+        if (this.isInLobby()) {
+            this.createTeams(server)
+        }
+        this.reloadWhitelist(server)
+    }
+
     internal fun registerEvents(registry: ListenerRegistry<ServerSideEvent>) {
         registry.register<PlayerRequestLoginEvent>(::onPlayerRequestLogin)
         registry.register<MinigameLoadEvent>(::onMinigameLoad)
+        registry.register<MinigameInitializeEvent>(::onMinigameInitialize)
+        registry.register<MinigameCompleteEvent>(::onMinigameComplete)
         registry.register<PlayerJoinEvent>(phase = PlayerJoinEvent.PHASE_INITIALIZED, listener = ::onPlayerJoinEarly)
         registry.register<PlayerJoinEvent>(::onPlayerJoin)
         registry.register<PlayerChatEvent>(::onPlayerChat)
@@ -180,10 +199,11 @@ class CasualMinigameManager(
     }
 
     internal fun reload(server: MinecraftServer) {
-        this.reloadPlayers(server)
         this.reloadConfiguration()
         this.reloadLobby(server)
-        this.reloadMinigame(server)
+        if (this.isInLobby()) {
+            this.reloadMinigame(server)
+        }
         this.reloadResourcePacks()
     }
 
@@ -205,7 +225,21 @@ class CasualMinigameManager(
             ArcadeUtils.logger.error("Minigame $minigameUUID doesn't exist!")
             return
         }
+        this.addResultTrackers(minigame)
         this.minigame = minigame
+    }
+
+    private fun addResultTrackers(minigame: Minigame) {
+        if (ResultsSyncers.get(minigame.id) == null) {
+            return
+        }
+        val components = minigame.components
+        if (!components.has(TimeTrackerComponent.TYPE)) {
+            components.add(TimeTrackerComponent())
+        }
+        if (!components.has(MinigameResultsComponent.TYPE)) {
+            components.add(MinigameResultsComponent(minigame, components.require(TimeTrackerComponent.TYPE)))
+        }
     }
 
     private fun reloadMinigame(server: MinecraftServer) {
@@ -222,6 +256,8 @@ class CasualMinigameManager(
     private fun reloadLobby(server: MinecraftServer) {
         val previous = this.lobby
         this.lobby = this.createLobby(server)
+        previous.duels.close()
+        previous.transferAdminAndSpectatorTeamsTo(this.lobby)
         previous.players.transferTo(this.lobby)
         previous.close()
     }
@@ -235,9 +271,9 @@ class CasualMinigameManager(
     }
 
     private suspend fun createTeams(server: MinecraftServer) {
-        val teams = this.championships.sync.getTeams()
+        val teams = this.championships.sync.service.getTeams()
         val scoreboard = server.scoreboard
-        if (this.championships.sync !is CasualNoopSyncService) {
+        if (this.championships.sync.service !is CasualNoopSyncService) {
             for (team in scoreboard.playerTeams.toList()) {
                 scoreboard.removePlayerTeam(team)
             }
@@ -276,7 +312,7 @@ class CasualMinigameManager(
     }
 
     private suspend fun reloadTeams(server: MinecraftServer) {
-        val teams = this.championships.sync.getTeams()
+        val teams = this.championships.sync.service.getTeams()
         val scoreboard = server.scoreboard
         for (team in teams) {
             val playerTeam = scoreboard.getPlayerTeam(team.name) ?: continue
@@ -289,16 +325,18 @@ class CasualMinigameManager(
         playerTeam: PlayerTeam,
         syncableTeam: SyncableTeam
     ) {
-        for (member in playerTeam.players.toList()) {
+        val previous = playerTeam.players.toSet()
+        val members = syncableTeam.members.toSet()
+        for (member in previous - members) {
             scoreboard.removePlayerFromTeam(member, playerTeam)
         }
-        for (player in syncableTeam.members) {
-            scoreboard.addPlayerToTeam(player, playerTeam)
+        for (member in members - previous) {
+            scoreboard.addPlayerToTeam(member, playerTeam)
         }
     }
 
     private suspend fun reloadWhitelist(server: MinecraftServer) {
-        val participants = this.championships.sync.getParticipants()
+        val participants = this.championships.sync.service.getParticipants()
         val whitelist = server.playerList.whiteList
         val previous = whitelist.userList.toSet()
         val removed = ArrayList<String>()
@@ -358,6 +396,16 @@ class CasualMinigameManager(
         }
     }
 
+    private fun onMinigameInitialize(event: MinigameInitializeEvent) {
+        this.addResultTrackers(event.minigame)
+    }
+
+    private fun onMinigameComplete(event: MinigameCompleteEvent) {
+        val minigame = event.minigame
+        val results = minigame.components.get(MinigameResultsComponent.TYPE) ?: return
+        this.championships.sync.submit(minigame.server, results.collect())
+    }
+
     private fun onPlayerJoinEarly(event: PlayerJoinEvent) {
         event.joinMessageModification = PlayerJoinEvent.JoinMessageModification.Delay
     }
@@ -395,7 +443,6 @@ class CasualMinigameManager(
         minigame.resources.add(this.championships.packs.uhc)
         minigame.resources.add(this.championships.packs.boundary)
 
-        this.registerSyncMinigameStats(minigame)
         minigame.events.register<MinigameCloseEvent> {
             this.returnToLobby()
         }
@@ -410,7 +457,6 @@ class CasualMinigameManager(
     }
 
     private fun modifyDuelMinigame(minigame: DuelMinigame) {
-        this.registerSyncMinigameStats(minigame)
         CasualGuiUtils.setMinigameUI(minigame)
         minigame.visuals.setPlayerListDisplay(CasualGuiUtils.createSimpleTabDisplay(minigame))
 
@@ -436,14 +482,6 @@ class CasualMinigameManager(
         player.sendSystemMessage(message)
         val location = if (dev) "${database}_debug" else database
         player.sendSystemMessage(Component.literal("Minigames are using $location database!").red())
-    }
-
-    private fun registerSyncMinigameStats(minigame: Minigame) {
-        // Components are cleared once the minigame closes, which may be before we sync
-        val tracker = minigame.components.require(TimeTrackerComponent.TYPE)
-        minigame.events.register<MinigameCompleteEvent> {
-            minigame.server.launch { championships.sync.syncMinigame(minigame, tracker) }
-        }
     }
 
     private fun getCurrentMinigame(): Minigame {

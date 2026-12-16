@@ -1,12 +1,17 @@
 package net.casual.championships.uhc.tests.minigame
 
+import com.mojang.serialization.JsonOps
 import net.casual.arcade.gametest.TestContext
 import net.casual.arcade.gametest.minigame.awaitPhase
 import net.casual.arcade.gametest.utils.team
 import net.casual.arcade.minigame.stats.ArcadeStats
+import net.casual.arcade.utils.JsonUtils
 import net.casual.arcade.utils.TimeUtils.Seconds
 import net.casual.arcade.utils.TimeUtils.Ticks
 import net.casual.arcade.utils.coroutine.delay
+import net.casual.championships.common.minigame.component.MinigameResultsComponent
+import net.casual.championships.common.minigame.component.TimeTrackerComponent
+import net.casual.championships.common.minigame.results.MinigameResults
 import net.casual.championships.common.util.CasualStats
 import net.casual.championships.uhc.minigame.phase.UHCPhase
 import net.casual.championships.uhc.tests.UHCTestSuite
@@ -48,5 +53,20 @@ object UHCStatsTests: UHCTestSuite() {
         assertTrue(loserStats.getStatValueOrDefault(ArcadeStats.DAMAGE_TAKEN) > 0, "Damage taken was not recorded")
         assertTrue(winnerStats.getStatValueOrDefault(CasualStats.WON), "Win was not recorded")
         assertFalse(loserStats.getStatValueOrDefault(CasualStats.WON), "Loser had a win recorded")
+
+        val results = MinigameResultsComponent(uhc, TimeTrackerComponent()).collect()
+        val encoded = JsonUtils.encodeWith(results, MinigameResults.CODEC).getOrThrow()
+        (val uuid, val players) = MinigameResults.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow()
+        assertEquals(uhc.uuid, uuid, "Minigame uuid was not saved")
+        assertEquals(2, players.size, "Not all players were saved")
+        (val stats, val advancements) = players.first { it.profile.id == winner.uuid }
+        assertEquals(results.players.first { it.profile.id == winner.uuid }.advancements, advancements, "Advancements were not saved")
+        assertTrue(stats.getStatValueOrDefault(CasualStats.WON), "Win was not saved")
+        assertEquals(1, stats.getStatValueOrDefault(ArcadeStats.KILLS), "Kill was not saved")
+        assertEquals(
+            winnerStats.getStatValueOrDefault(ArcadeStats.DAMAGE_DEALT),
+            stats.getStatValueOrDefault(ArcadeStats.DAMAGE_DEALT),
+            "Damage dealt was not saved"
+        )
     }
 }

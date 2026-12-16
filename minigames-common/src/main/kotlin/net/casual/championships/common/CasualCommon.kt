@@ -2,11 +2,13 @@ package net.casual.championships.common
 
 import eu.pb4.polymer.core.api.item.PolymerCreativeModeTabUtils
 import net.casual.arcade.dimensions.utils.DimensionRegistries
+import net.casual.arcade.minigame.component.MinigameComponentFactory
 import net.casual.arcade.pack.generation.BuiltInResourcePacks
 import net.casual.arcade.pack.generation.PackDefinition
 import net.casual.championships.common.anticheat.CasualAntiCheat
 import net.casual.championships.common.items.CasualGuiItems
 import net.casual.championships.common.items.CasualItems
+import net.casual.championships.common.minigame.component.TimeTrackerComponent
 import net.casual.championships.common.util.*
 import net.casual.championships.common.util.level.ReducedMobSpawningRules
 import net.fabricmc.api.ModInitializer
@@ -49,6 +51,8 @@ object CasualCommon: ModInitializer {
         CasualItems.load()
         CasualSounds.load()
         CasualStats.load()
+
+        MinigameComponentFactory.register(TimeTrackerComponent.TYPE, TimeTrackerComponent)
 
         CasualAntiCheat.registerEvents()
 

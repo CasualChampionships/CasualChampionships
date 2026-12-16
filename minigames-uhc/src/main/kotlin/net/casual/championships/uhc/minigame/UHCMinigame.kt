@@ -22,7 +22,9 @@ import net.casual.arcade.replay.recorder.player.ReplayPlayerRecorders
 import net.casual.arcade.replay.recorder.settings.SimpleRecorderSettings
 import net.casual.arcade.scheduler.GlobalTickedScheduler
 import net.casual.arcade.utils.TimeUtils.Seconds
-import net.casual.arcade.utils.component.*
+import net.casual.arcade.utils.component.Component
+import net.casual.arcade.utils.component.bold
+import net.casual.arcade.utils.component.plus
 import net.casual.arcade.utils.coroutine.launch
 import net.casual.arcade.utils.entity.teleportTo
 import net.casual.arcade.utils.impl.Sound
@@ -38,7 +40,6 @@ import net.casual.championships.common.event.PlayerCheatEvent
 import net.casual.championships.common.items.CasualItems
 import net.casual.championships.common.items.minigame.recipes.GoldenHeadRecipe
 import net.casual.championships.common.minigame.component.MinigameRulesComponent
-import net.casual.championships.common.minigame.component.TimeTrackerComponent
 import net.casual.championships.common.minigame.component.VoiceChatComponent
 import net.casual.championships.common.ui.bossbar.ActiveBossbar
 import net.casual.championships.common.util.*
@@ -49,18 +50,12 @@ import net.casual.championships.common.util.player.unboostHealth
 import net.casual.championships.uhc.advancement.UHCAdvancementManager
 import net.casual.championships.uhc.advancement.UHCAdvancements
 import net.casual.championships.uhc.boundary.UHCBoundary
-import net.casual.championships.uhc.minigame.modifier.UHCModifiers
-import net.casual.championships.uhc.ui.UHCHud
 import net.casual.championships.uhc.extensions.TeamSharedHealthExtension.Companion.sharedHealthExtension
-import net.casual.championships.uhc.ui.gui.UHCMapRenderer
 import net.casual.championships.uhc.item.TMCStarterPack
-import net.casual.championships.uhc.minigame.phase.GameOverRoutine
-import net.casual.championships.uhc.minigame.phase.GameplayRoutine
-import net.casual.championships.uhc.minigame.phase.GraceRoutine
-import net.casual.championships.uhc.minigame.phase.InitializingRoutine
-import net.casual.championships.uhc.minigame.phase.UHCPhase
-import net.casual.championships.uhc.recipe.FlowerPowerRecipe
-import net.casual.championships.uhc.recipe.HeavyCoreRecipe
+import net.casual.championships.uhc.minigame.modifier.UHCModifiers
+import net.casual.championships.uhc.minigame.phase.*
+import net.casual.championships.uhc.ui.UHCHud
+import net.casual.championships.uhc.ui.gui.UHCMapRenderer
 import net.casual.championships.uhc.utils.UHCMinigameRules
 import net.casual.championships.uhc.utils.UHCStats
 import net.minecraft.core.BlockPos
@@ -111,7 +106,6 @@ class UHCMinigame(
         this.tickrate.useGlobalManager = false
 
         this.components.add(DefaultStatsTrackingComponent())
-        this.components.add(TimeTrackerComponent())
         this.components.add(MinigameRulesComponent(UHCMinigameRules.create()))
         this.components.add(VoiceChatComponent(this))
 
