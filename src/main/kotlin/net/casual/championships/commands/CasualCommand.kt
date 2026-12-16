@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import net.casual.arcade.commands.CommandTree
+import net.casual.arcade.commands.utils.fail
 import net.casual.arcade.commands.utils.literal
 import net.casual.arcade.commands.utils.success
 import net.casual.arcade.minigame.utils.MinigameUtils.requiresAdminOrPermission
@@ -46,7 +47,9 @@ object CasualCommand: CommandTree<CommandSourceStack> {
     }
 
     private fun reloadAll(context: CommandContext<CommandSourceStack>): Int {
-        CasualChampionships.reload(context.source.server)
+        if (!CasualChampionships.reload(context.source.server)) {
+            return context.source.fail("Failed to read config.json. Check the server logs")
+        }
         return context.source.success("Successfully reloaded config", true)
     }
 

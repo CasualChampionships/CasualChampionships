@@ -13,6 +13,7 @@ dependencies {
 
     include(implementation(libs.voicechat.api.get())!!)
     include(implementation(libs.casual.database.get())!!)
+    include(implementation(libs.simple.config.get())!!)
 
     for (subproject in subprojects) {
         if (subproject.path != ":minigames-gametest") {

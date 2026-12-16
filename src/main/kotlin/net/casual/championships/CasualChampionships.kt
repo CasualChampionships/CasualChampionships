@@ -50,14 +50,15 @@ object CasualChampionships: DedicatedServerModInitializer {
         GlobalEventHandler.Server.register<ServerRegisterCommandEvent>(::onServerRegisterCommand)
     }
 
-    fun reload(server: MinecraftServer) {
-        this.config = CasualConfig.read()
+    fun reload(server: MinecraftServer): Boolean {
+        this.config = CasualConfig.readOrNull() ?: return false
 
         DuelArenas.reload(server)
         DuelKits.reload(server)
         this.minigames.reload(server)
 
         this.reloadSyncService(server)
+        return true
     }
 
     private fun onServerStart(event: ServerStartEvent) {
