@@ -27,6 +27,9 @@ class MinigameResultsComponent(
 
     private fun collectFor(profile: NameAndId): PlayerResults? {
         val team = this.minigame.server.scoreboard.getPlayersTeam(profile.name) ?: return null
+        if (this.minigame.teams.isAdminTeam(team) || this.minigame.teams.isSpectatorTeam(team)) {
+            return null
+        }
         val stats = this.minigame.stats.getOrCreateTracker(profile.id)
         val advancements = this.minigame.advancements.getFor(profile.id).mapNotNull(this::collectAdvancement)
         return PlayerResults(profile, PlayerResults.Team(team.name, team.getHexColor()), stats, advancements)

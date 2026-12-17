@@ -1,6 +1,8 @@
 package net.casual.championships.common.items.minigame
 
 import eu.pb4.polymer.core.api.item.VanillaModeledPolymerItem
+import net.casual.arcade.events.GlobalEventHandler
+import net.casual.championships.common.event.PlayerConsumeHeadEvent
 import net.casual.championships.common.util.CasualComponents
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext
 import net.minecraft.ChatFormatting
@@ -34,6 +36,7 @@ abstract class HeadItem(properties: Properties): BlockItem(Blocks.PLAYER_HEAD, p
             val stack = player.getItemInHand(usedHand)
             player.cooldowns.addCooldown(stack, 20)
             stack.consume(1, player)
+            GlobalEventHandler.Server.broadcast(PlayerConsumeHeadEvent(player))
             return InteractionResult.CONSUME.heldItemTransformedTo(stack)
         }
         return super.use(level, player, usedHand)
@@ -48,6 +51,7 @@ abstract class HeadItem(properties: Properties): BlockItem(Blocks.PLAYER_HEAD, p
             if (!player.abilities.instabuild) {
                 context.itemInHand.shrink(1)
             }
+            GlobalEventHandler.Server.broadcast(PlayerConsumeHeadEvent(player))
             return InteractionResult.CONSUME
         }
         return super.useOn(context)

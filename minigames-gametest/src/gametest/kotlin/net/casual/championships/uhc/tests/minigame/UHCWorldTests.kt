@@ -6,17 +6,12 @@ import net.casual.championships.uhc.tests.UHCTestSuite
 import net.casual.championships.uhc.tests.minigame.utils.uhc
 import net.fabricmc.fabric.api.gametest.v1.GameTest
 import net.minecraft.core.BlockPos
-import net.minecraft.core.registries.Registries
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.chunk.ChunkGenerator
-import net.minecraft.world.level.levelgen.RandomState
-import net.minecraft.world.level.levelgen.structure.BuiltinStructures
-import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement
 
 @Suppress("FunctionName", "Unused")
 object UHCWorldTests: UHCTestSuite() {
@@ -49,15 +44,5 @@ object UHCWorldTests: UHCTestSuite() {
                 .sumOf { it.count }
         }
         return count
-    }
-
-    private fun strongholdDistance(level: ServerLevel, generator: ChunkGenerator): Int {
-        val access = level.registryAccess()
-        val random = RandomState.createForGenerator(access.lookupOrThrow(Registries.NOISE), 1L, generator, level)
-        val state = generator.createState(access.lookupOrThrow(Registries.STRUCTURE_SET), random, 1L)
-        val stronghold = access.lookupOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.STRONGHOLD)
-        val placement = state.getPlacementsForStructure(stronghold).single() as ConcentricRingsStructurePlacement
-        check(state.getRingPositionsFor(placement)!!.size == placement.count())
-        return placement.distance()
     }
 }

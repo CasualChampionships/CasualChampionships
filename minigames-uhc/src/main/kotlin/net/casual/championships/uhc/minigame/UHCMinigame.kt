@@ -1,6 +1,6 @@
 package net.casual.championships.uhc.minigame
 
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import net.casual.arcade.dimensions.level.builder.CustomLevelBuilder
 import net.casual.arcade.dimensions.level.vanilla.VanillaDimension
 import net.casual.arcade.events.phase.BuiltInEventPhases
@@ -32,14 +32,13 @@ import net.casual.arcade.utils.entity.teleportTo
 import net.casual.arcade.utils.impl.Sound
 import net.casual.arcade.utils.math.location.with
 import net.casual.arcade.utils.player.*
-import net.casual.arcade.utils.registries.isOf
 import net.casual.arcade.utils.scoreboard.color
 import net.casual.arcade.utils.scoreboard.getOnlineCount
 import net.casual.arcade.utils.scoreboard.getOnlinePlayers
 import net.casual.arcade.virtual.visuals.predicate.PlayerObserverPredicate
 import net.casual.championships.common.event.DoesWaypointIgnoreReceiverEvent
 import net.casual.championships.common.event.PlayerCheatEvent
-import net.casual.championships.common.items.CasualItems
+import net.casual.championships.common.event.PlayerConsumeHeadEvent
 import net.casual.championships.common.items.minigame.recipes.GoldenHeadRecipe
 import net.casual.championships.common.minigame.component.MinigameRulesComponent
 import net.casual.championships.common.minigame.component.VoiceChatComponent
@@ -255,10 +254,8 @@ class UHCMinigame(
     }
 
     @Listener
-    private fun onPlayerUseItem(event: PlayerItemUseEvent) {
-        if (event.stack.isOf(CasualItems.PLAYER_HEAD) || event.stack.isOf(CasualItems.GOLDEN_HEAD)) {
-            this.stats.getOrCreateStat(event.player, UHCStats.HEADS_CONSUMED).increment()
-        }
+    private fun onPlayerConsumeHead(event: PlayerConsumeHeadEvent) {
+        this.stats.getOrCreateStat(event.player, UHCStats.HEADS_CONSUMED).increment()
     }
 
     @Listener
@@ -268,9 +265,16 @@ class UHCMinigame(
         }
     }
 
+    @Listener
+    private fun onMinigameAddExistingPlayer(event: MinigameAddExistingPlayerEvent) {
+        if (event.player.isPermanentlyInvulnerable) {
+            this.protectUntilPacksLoad(event.player)
+        }
+    }
+
     @Listener(priority = 0)
     private fun onMinigameAddPlayer(event: MinigameAddPlayerEvent) {
-        val (_, player) = event
+        (val player) = event
 
         if (player.team == null) {
             event.spectating = true
@@ -340,13 +344,7 @@ class UHCMinigame(
         this.tags.add(player, CasualTags.HAS_TEAM_GLOW)
 
         player.setGameMode(GameType.SURVIVAL)
-        player.isPermanentlyInvulnerable = true
-        this.server.launch {
-            withTimeout(10.seconds) {
-                player.awaitPacks()
-            }
-            player.isPermanentlyInvulnerable = false
-        }
+        this.protectUntilPacksLoad(player)
 
         if (team != null) {
             this.teams.removeEliminatedTeam(team)
@@ -427,6 +425,16 @@ class UHCMinigame(
                     builder.levelStem(Holder.direct(replacement))
                 }
             }
+        }
+    }
+
+    private fun protectUntilPacksLoad(player: ServerPlayer) {
+        player.isPermanentlyInvulnerable = true
+        this.server.launch {
+            withTimeoutOrNull(10.seconds) {
+                player.awaitPacks()
+            }
+            player.isPermanentlyInvulnerable = false
         }
     }
 

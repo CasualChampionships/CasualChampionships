@@ -75,7 +75,7 @@ class UHCModifiers(
         val opposing = killed.team ?: return
         if (this.uhc.settings.soloBuff) {
             // Opposing team has many players
-            if (opposing.getOnlinePlayers().count(this.uhc.players::isPlaying) > 0) {
+            if (opposing.getOnlinePlayers().count(this.uhc.players::isPlaying) > 1) {
                 val team = player.team ?: return
                 // Killer is solo
                 if (team.getOnlinePlayers().count(this.uhc.players::isPlaying) == 1) {
