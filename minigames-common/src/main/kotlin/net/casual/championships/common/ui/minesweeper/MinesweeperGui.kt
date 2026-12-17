@@ -125,7 +125,7 @@ class MinesweeperGui(
 
     private fun checkWin(player: ServerPlayer) {
         val possibleGuesses: Int = grid.capacity - Grid.MINE_COUNT
-        if (this.guessed.size == possibleGuesses) {
+        if (!this.complete && this.guessed.size == possibleGuesses) {
             this.onWin(player)
         }
     }

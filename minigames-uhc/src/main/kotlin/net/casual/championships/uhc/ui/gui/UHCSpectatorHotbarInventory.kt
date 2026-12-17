@@ -94,8 +94,8 @@ class UHCSpectatorHotbarInventory(
 
         val mainhand = this.getItem(index)
         val offhand = this.getItem(SLOT_OFFHAND)
-        this.setSlot(index, offhand)
-        this.setSlot(SLOT_OFFHAND, mainhand)
+        this.setSlotDisplay(index, offhand)
+        this.setSlotDisplay(SLOT_OFFHAND, mainhand)
         return true
     }
 }

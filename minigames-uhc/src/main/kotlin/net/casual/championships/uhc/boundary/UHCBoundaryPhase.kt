@@ -9,7 +9,6 @@ import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.levelgen.Heightmap
 import net.minecraft.world.phys.Vec3
-import kotlin.math.abs
 
 sealed class UHCBoundaryPhase(
     val name: String,
@@ -23,15 +22,6 @@ sealed class UHCBoundaryPhase(
 
     fun getEnd(level: ServerLevel): LevelBoundary.SizeAndCenter {
         return LevelBoundary.SizeAndCenter(this.getEndSize(level), this.getEndCenter(level))
-    }
-
-    fun getSpeedInBlocksPerTick(level: ServerLevel): Double {
-        val start = this.getStartSize(level)
-        val end = this.getEndSize(level)
-        val dx = abs(start.x - end.x)
-        val dz = abs(start.z - end.z)
-        val avg = (dx + dz) / 2
-        return avg / this.duration.ticks
     }
 
     fun getDuration(total: MinecraftTimeDuration): MinecraftTimeDuration {

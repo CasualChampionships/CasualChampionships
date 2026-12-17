@@ -447,10 +447,7 @@ class CasualMinigameManager(
             this.returnToLobby()
         }
         minigame.events.register<MinigameCompleteEvent> {
-            this.lobby.tags.clear(CasualTags.WON)
-            for (winner in minigame.tags.getUUIDsFor(CasualTags.WON)) {
-                this.lobby.tags.add(winner, CasualTags.WON)
-            }
+            this.lobby.setWinners(minigame.tags.getUUIDsFor(CasualTags.WON))
         }
 
         minigame.settings.replay = !this.championships.config.dev

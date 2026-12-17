@@ -92,6 +92,14 @@ class LobbyMinigame(
         player.teleportTo(location.with(this.level))
     }
 
+    fun setWinners(winners: Collection<UUID>) {
+        this.tags.clear(CasualTags.WON)
+        this.tags.clear(SEEN_FIREWORKS)
+        for (winner in winners) {
+            this.tags.add(winner, CasualTags.WON)
+        }
+    }
+
     fun getAllTeams(): Set<PlayerTeam> {
         val teams = HashSet(this.duels.getAllTeams())
         teams.addAll(this.teams.getAllNonSpectatorOrAdminTeams())

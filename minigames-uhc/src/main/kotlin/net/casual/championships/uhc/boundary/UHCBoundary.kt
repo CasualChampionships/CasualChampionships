@@ -92,7 +92,13 @@ class UHCBoundary(
     }
 
     fun getShrinkSpeed(level: ServerLevel): Double {
-        return this.phase.getSpeedInBlocksPerTick(level)
+        val boundary = level.levelBoundary ?: return 0.0
+        if (this.isFinal(level) && boundary.getStatus() == BoundaryShape.Status.Stationary) {
+            return 0.0
+        }
+        val start = this.getSizeAndCenter(level, this.phase.getStart(level)).size
+        val end = this.getSizeAndCenter(level, this.phase.getEnd(level)).size
+        return (start.x - end.x) / this.phase.getDuration(this.uhc.settings.borderTime).ticks
     }
 
     fun getSizeAndCenter(level: ServerLevel, target: SizeAndCenter): SizeAndCenter {
@@ -251,25 +257,28 @@ class UHCBoundary(
     }
 
     private fun getPortalMargin(level: ServerLevel, boundary: LevelBoundary): Double? {
-        val speed = this.getShrinkSpeed(level)
-        if (speed <= 0) {
+        val margin = this.getEscapeDistance(level)
+        if (margin <= 0) {
             return 0.0
         }
-        val margin = speed * this.uhc.settings.portalEscapeTime.ticks
         if (margin >= boundary.getSize().x * 0.5) {
             return null
         }
         return margin
     }
 
+    private fun getEscapeDistance(level: ServerLevel): Double {
+        val edgeSpeed = this.getShrinkSpeed(level) * 0.5
+        return edgeSpeed * this.uhc.settings.portalEscapeTime.ticks
+    }
+
     private fun isValidPortalPosition(level: ServerLevel, position: BlockPos, boundary: LevelBoundary): Boolean {
-        val speed = this.getShrinkSpeed(level)
-        if (speed <= 0) {
+        val margin = this.getEscapeDistance(level)
+        if (margin <= 0) {
             // The boundary is static or expanding
             return boundary.contains(position) == BoundaryShape.Containment.Full
         }
 
-        val margin = speed * this.uhc.settings.portalEscapeTime.ticks
         val size = boundary.getSize()
         val box = boundary.getAABB()
         val x = margin.coerceAtMost(size.x * 0.5 - 1)

@@ -123,13 +123,13 @@ class DuelMinigame(
 
         val context = DirectionalPlaceContext(event.level, event.pos, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
         if ((event.old.canBeReplaced() || event.old.canBeReplaced(context)) && !event.new.isAir) {
-            this.modifiableBlocks.add(event.pos)
+            this.modifiableBlocks.add(event.pos.immutable())
         }
     }
 
     @Listener(priority = Int.MAX_VALUE, phase = BuiltInEventPhases.POST)
     private fun onPlayerBlockPlaced(event: PlayerBlockPlacedEvent) {
-        this.modifiableBlocks.add(event.context.clickedPos)
+        this.modifiableBlocks.add(event.context.clickedPos.immutable())
     }
 
     @Listener

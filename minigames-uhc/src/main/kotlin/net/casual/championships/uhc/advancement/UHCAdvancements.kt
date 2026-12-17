@@ -333,7 +333,7 @@ object UHCAdvancements: AdvancementCollection() {
         parent(NO_ONE_ASKED)
         id = casual("velizard")
         display(Items.BED.white)
-        setTitleAndDesc("uhc.advancement.velizard")
+        setTitleAndDesc("uhc.advancements.velizard")
         toast()
         announce()
     }
