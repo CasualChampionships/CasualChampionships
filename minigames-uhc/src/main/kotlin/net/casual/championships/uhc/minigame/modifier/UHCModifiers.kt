@@ -132,7 +132,7 @@ class UHCModifiers(
 
     @Listener
     private fun onBlockMined(event: PlayerBlockMinedEvent) {
-        val (player, _, state, _) = event
+        (val player, val state) = event
         if (this.uhc.settings.bloodDiamonds) {
             if (state.isOf(ConventionalBlockTags.DIAMOND_ORES)) {
                 player.hurtServer(player.level(), player.damageSources().magic(), 1.0F)

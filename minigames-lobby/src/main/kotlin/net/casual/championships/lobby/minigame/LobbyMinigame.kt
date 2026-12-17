@@ -199,7 +199,7 @@ class LobbyMinigame(
 
     @Listener
     private fun onMinigameAddPlayer(event: MinigameAddPlayerEvent) {
-        val (_, player) = event
+        (val player) = event
         if (this.tags.add(player, WELCOMED)) {
             player.setTitleAnimation(stay = 10.Seconds)
             player.sendTitle(CasualComponents.Text.WELCOME_TO_CASUAL_CHAMPIONSHIPS.wrap().shadowless())

@@ -13,11 +13,11 @@ import net.casual.arcade.minigame.annotation.MinigameEventListener
 import net.casual.arcade.minigame.phase.MinigamePhaseLifetime
 import net.casual.arcade.pack.utils.withMiniFont
 import net.casual.arcade.utils.MathUtils
-import net.casual.arcade.utils.MathUtils.isAbove
-import net.casual.arcade.utils.MathUtils.isBelow
 import net.casual.arcade.utils.MathUtils.component1
 import net.casual.arcade.utils.MathUtils.component2
 import net.casual.arcade.utils.MathUtils.component3
+import net.casual.arcade.utils.MathUtils.isAbove
+import net.casual.arcade.utils.MathUtils.isBelow
 import net.casual.arcade.utils.TimeUtils.Ticks
 import net.casual.arcade.utils.component.lime
 import net.casual.arcade.utils.component.red
@@ -43,9 +43,8 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.util.Mth
-import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.ClipContext
+import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.phys.HitResult
 import kotlin.math.atan2

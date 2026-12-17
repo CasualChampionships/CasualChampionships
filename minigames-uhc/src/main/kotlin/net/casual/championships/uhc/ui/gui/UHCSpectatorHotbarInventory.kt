@@ -41,7 +41,7 @@ class UHCSpectatorHotbarInventory(
         this.setGamemodeSwitcher()
         this.setOpenTeleporter()
 
-        for ((i, map) in this.uhc.mapRenderer.getMaps().withIndex()) {
+        for ([i, map] in this.uhc.mapRenderer.getMaps().withIndex()) {
             this.setMap(i, map)
         }
     }
